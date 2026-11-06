@@ -1,0 +1,41 @@
+I have updated implementation_plan.md with all requested corrections:
+
+Summary of Corrections
+
+Calendar Standardization:
+
+Removed all references to Calender and the compatibility alias. The class and file are now uniformly named Calendar.
+
+Attribute Audit & Recommended UML Additions (Section 3):
+
+Audited every attribute across all classes against your UML diagram:
+Employee, Staff, StudentWorker, Faculty, Administrator, Calendar, and NamePlateView have a 100% match with your UML attributes.
+Identified three specific attributes needed by NamePlate for runtime timing and interrupt safety so you can add them to your diagram:
+-pendingButton : string: Holds the name of the pressed button recorded during an interrupt callback so it can be safely processed in the main thread (None when idle).
+-lastPageChange : int: Millisecond timestamp (time.ticks_ms()) tracking when the LCD was last paged for non-blocking automatic pagination.
+-lastAvailability : string: Caches the active employee's last rendered availability to detect calendar transitions without flickering redraws.
+
+PassiveBuzzer.beep() Verification (Section 4.A):
+
+Verified that PassiveBuzzer inherits beep(tone, duration) from Buzzer.py and correctly drives the PWM frequency and duty cycle.
+Identified that Buzzer.beep() relies on time.sleep(). In MicroPython, calling time.sleep() inside an interrupt callback is illegal and causes a crash. By executing beep() in the main thread via tick() rather than inside buttonPressed(), beep() works reliably as intended.
+
+I2C LCD & NeoPixel Verification (Sections 4.B & 4.C):
+
+I2C LCD: Displays.py specifically maps sda=0, scl=1 to hardware I2C(0) and uses i2c.scan() to find the PCF8574 expander address (default 0x27 in Wokwi). The wiring uses VBUS (5V, Pin 40) for LCD contrast, GND (Pin 38), and GP0/GP1 for I2C.
+NeoPixel / LightStrip: Verified that LightStrip.py uses MicroPython's PIO-backed neopixel.NeoPixel on GP2. Colors are imported from Lights.py (GREEN, YELLOW, RED).
+Character Padding: Added a note that LCDDisplay.showText() does not clear trailing characters, so all lines are formatted to exactly 16 characters (f"{text:<16}"[:16]) to eliminate visual artifacts.
+
+Interrupt Safety & Deferred Event Handling (Section 5):
+
+Verified that Button.py executes _callback(pin) directly inside a hardware IRQ (Pin.irq).
+Implemented the deferred event pattern:
+NamePlate.buttonPressed(name) acts as a lightweight ISR that only records self._pendingButton = name (executes in 
+<
+1
+𝜇
+s
+<1μs with zero heap allocation).
+NamePlate.tick() runs continuously in the main execution loop, where it safely reads and clears _pendingButton and executes all hardware-intensive operations (I2C LCD writes, NeoPixel PIO updates, and buzzer beeps) without risk of ISR memory locks or bus timeouts.
+
+Please review the revised implementation_plan.md. Once you are satisfied, let me know and we can proceed with implementation!

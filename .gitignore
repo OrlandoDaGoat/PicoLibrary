@@ -141,3 +141,4 @@ Matcher.py
 .micropico
 .agents/skills.json
 secrets.py
+!MiniLab2/main.py
