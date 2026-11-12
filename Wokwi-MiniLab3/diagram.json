@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "author": "OrlandoDaGoat",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-pi-pico",
+      "id": "pico",
+      "top": 80,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd",
+      "top": -100,
+      "left": -180,
+      "attrs": { "pins": "i2c" }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "uss",
+      "top": -100,
+      "left": 220,
+      "attrs": { "distance": "25" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_green",
+      "top": 320,
+      "left": -180,
+      "attrs": { "color": "green" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_red",
+      "top": 320,
+      "left": -100,
+      "attrs": { "color": "red" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_stats",
+      "top": 320,
+      "left": -20,
+      "attrs": { "color": "blue" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_mgr",
+      "top": 320,
+      "left": 60,
+      "attrs": { "color": "white" }
+    },
+    {
+      "type": "wokwi-led-ring",
+      "id": "strip",
+      "top": 200,
+      "left": 300,
+      "attrs": { "pixels": "16" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": -100,
+      "left": 460,
+      "attrs": { "volume": "0.5" }
+    }
+  ],
+  "connections": [
+    ["pico:GP0",  "lcd:SDA",   "green",  []],
+    ["pico:GP1",  "lcd:SCL",   "blue",   []],
+    ["lcd:VCC",   "pico:VBUS", "red",    []],
+    ["lcd:GND",   "pico:GND.1","black",  []],
+
+    ["pico:GP2",  "uss:TRIG",  "orange", []],
+    ["pico:GP3",  "uss:ECHO",  "purple", []],
+    ["uss:VCC",   "pico:VBUS", "red",    []],
+    ["uss:GND",   "pico:GND.2","black",  []],
+
+    ["pico:GP10", "btn_green:1.l", "green",  []],
+    ["pico:GND.3","btn_green:2.l", "black",  []],
+
+    ["pico:GP11", "btn_red:1.l",   "red",    []],
+    ["pico:GND.4","btn_red:2.l",   "black",  []],
+
+    ["pico:GP12", "btn_stats:1.l", "blue",   []],
+    ["pico:GND.5","btn_stats:2.l", "black",  []],
+
+    ["pico:GP13", "btn_mgr:1.l",   "white",  []],
+    ["pico:GND.6","btn_mgr:2.l",   "black",  []],
+
+    ["pico:GP14", "strip:DIN",  "cyan",   []],
+    ["strip:VCC", "pico:VBUS",  "red",    []],
+    ["strip:GND", "pico:GND.7", "black",  []],
+
+    ["pico:GP15", "buzzer:2",   "yellow", []],
+    ["pico:GND.8","buzzer:1",   "black",  []]
+  ],
+  "serialMonitor": { "display": "auto" }
+}
